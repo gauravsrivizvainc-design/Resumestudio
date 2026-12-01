@@ -5,6 +5,7 @@ import {
   AlignLeft,
   AlignRight,
   Bold,
+  CheckSquare,
   IndentDecrease,
   IndentIncrease,
   Italic,
@@ -45,6 +46,7 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ onOpenLinkModal })
     doc,
     mode,
     selection,
+    selectAllDocument,
     applyRunStyleToSelection,
     applyParagraphStyle,
     insertPageBreakAfter,
@@ -72,7 +74,7 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ onOpenLinkModal })
   const curLineHeight = activePara?.style.lineHeight || doc.defaults.lineHeight;
   const curSpaceAfter = activePara?.style.spaceAfterPt ?? doc.defaults.spaceAfterPt;
 
-  const disabled = !activePara;
+  const disabled = !activePara && !selection.selectAll;
 
   const keepFocus = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -80,6 +82,19 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ onOpenLinkModal })
 
   return (
     <div className="format-toolbar" role="toolbar" aria-label="Formatting Toolbar">
+      {/* Select All */}
+      <button
+        type="button"
+        className={`tb-btn text-btn ${selection.selectAll ? 'active' : ''}`}
+        onMouseDown={keepFocus}
+        onClick={selectAllDocument}
+        title="Select All Document Text for Formatting"
+      >
+        <CheckSquare size={13} /> All
+      </button>
+
+      <div className="tb-sep" />
+
       {/* Font Family */}
       <select
         className="tb-select font-select"

@@ -1,15 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   ExternalLink,
-  Info,
   Layout,
   Link2,
   Pencil,
   Plus,
   Sparkles,
   Trash2,
-  Type,
 } from 'lucide-react';
 import { PAPER_PRESETS, PaperSizePreset } from '../types/document';
 import { collectAllHyperlinks, formatHyperlinkHref } from '../utils/documentHelpers';
@@ -20,7 +17,7 @@ interface RightSidebarProps {
   onOpenLinkModalForNew: () => void;
 }
 
-type InspectorTab = 'quick' | 'layout' | 'typography' | 'links' | 'diagnostics';
+type InspectorTab = 'quick' | 'layout' | 'links';
 
 export const RightSidebar: React.FC<RightSidebarProps> = ({ onOpenLinkModalForNew }) => {
   const {
@@ -89,17 +86,10 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ onOpenLinkModalForNe
           <Sparkles size={13} /> Quick
         </button>
         <button type="button" className={tab === 'layout' ? 'active' : ''} onClick={() => setTab('layout')}>
-          <Layout size={13} /> Page
-        </button>
-        <button type="button" className={tab === 'typography' ? 'active' : ''} onClick={() => setTab('typography')}>
-          <Type size={13} /> Style
+          <Layout size={13} /> Page & Style
         </button>
         <button type="button" className={tab === 'links' ? 'active' : ''} onClick={() => setTab('links')}>
           <Link2 size={13} /> Links ({hyperlinks.length})
-        </button>
-        <button type="button" className={tab === 'diagnostics' ? 'active' : ''} onClick={() => setTab('diagnostics')}>
-          <Info size={13} />
-          {doc.warnings.length > 0 && <span className="warn-dot">{doc.warnings.length}</span>}
         </button>
       </div>
 
@@ -206,11 +196,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ onOpenLinkModalForNe
                 <div className="hint-text">Click directly inside the top/bottom page zone on the canvas to edit header/footer text.</div>
               )}
             </div>
-          </div>
-        )}
 
-        {tab === 'typography' && (
-          <div className="inspector-stack">
             <div className="inspector-group">
               <div className="group-title">Document Font Family</div>
               <select value={doc.defaults.fontFamily} onChange={(e) => applyGlobalFont(e.target.value)}>
@@ -374,26 +360,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ onOpenLinkModalForNe
           </div>
         )}
 
-        {tab === 'diagnostics' && (
-          <div className="inspector-stack">
-            <div className="group-title">Document Fidelity Diagnostics</div>
-            {doc.warnings.length === 0 ? (
-              <div className="ok-box">
-                All document elements, styles, sections, and hyperlinks were imported cleanly with no detected warnings.
-              </div>
-            ) : (
-              doc.warnings.map((w) => (
-                <div key={w.id} className={`warn-card ${w.severity}`}>
-                  <div className="warn-title">
-                    {w.severity === 'warning' ? <AlertTriangle size={14} /> : <Info size={14} />}
-                    <span>{w.title}</span>
-                  </div>
-                  <p>{w.detail}</p>
-                </div>
-              ))
-            )}
-          </div>
-        )}
       </div>
     </aside>
   );

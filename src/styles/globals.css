@@ -768,7 +768,7 @@ body {
 
 .inspector-tabs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   border-bottom: 1px solid var(--border-subtle);
   background: #f8fafc;
   flex-shrink: 0;

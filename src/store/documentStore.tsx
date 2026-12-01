@@ -31,6 +31,7 @@ export interface SelectionState {
   selectedText: string;
   activeLinkUrl?: string;
   activeRunId?: string;
+  selectAll?: boolean;
 }
 
 export type EditorMode = 'edit' | 'preview';
@@ -162,6 +163,7 @@ interface DocumentContextValue {
   setZoom: (zoom: number, mode?: ZoomMode) => void;
   selection: SelectionState;
   setSelection: (sel: Partial<SelectionState>) => void;
+  selectAllDocument: () => void;
   currentPage: number;
   totalPages: number;
   setCurrentPage: (p: number) => void;
@@ -260,7 +262,14 @@ export const DocumentProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const setSelection = useCallback((sel: Partial<SelectionState>) => {
-    setSelectionState((prev) => ({ ...prev, ...sel }));
+    setSelectionState((prev) => ({ ...prev, ...sel, selectAll: sel.selectAll ?? false }));
+  }, []);
+
+  const selectAllDocument = useCallback(() => {
+    setSelectionState((prev) => ({
+      ...prev,
+      selectAll: !prev.selectAll,
+    }));
   }, []);
 
   const loadDocument = useCallback((doc: ResumeDocument) => {
@@ -542,6 +551,35 @@ export const DocumentProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const applyRunStyleToSelection = useCallback(
     (stylePatch: Partial<RunStyle>, toggleKeys?: Array<'bold' | 'italic' | 'underline' | 'allCaps'>) => {
+      if (selection.selectAll) {
+        dispatch({
+          type: 'MUTATE_DOC',
+          updater: (d) => {
+            const applyToPara = (p: ParagraphBlock) => {
+              const firstRun = p.runs.find((r) => r.kind === 'text');
+              const toggleTargets: Partial<RunStyle> = {};
+              if (toggleKeys && firstRun) {
+                for (const k of toggleKeys) toggleTargets[k] = !firstRun.style[k];
+              }
+              p.runs = p.runs.map((r) =>
+                r.kind === 'text' ? { ...r, style: { ...r.style, ...stylePatch, ...toggleTargets } } : r
+              );
+            };
+            for (const sec of d.sections) {
+              if (!sec.visible) continue;
+              if (sec.headingBlock) applyToPara(sec.headingBlock);
+              for (const b of sec.blocks) {
+                if (b.kind === 'paragraph') applyToPara(b);
+                else if (b.kind === 'table') {
+                  for (const r of b.rows) for (const c of r.cells) for (const p of c.blocks) applyToPara(p);
+                }
+              }
+            }
+          },
+        });
+        return;
+      }
+
       if (!selection.blockId) return;
       const targetBlockId = selection.blockId;
       const start = Math.min(selection.startOffset, selection.endOffset);
@@ -943,6 +981,7 @@ export const DocumentProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setZoom,
         selection,
         setSelection,
+        selectAllDocument,
         currentPage,
         totalPages,
         setCurrentPage,

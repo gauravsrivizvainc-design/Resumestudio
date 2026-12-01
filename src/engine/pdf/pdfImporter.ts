@@ -435,6 +435,7 @@ function mergeWrappedParagraphs(blocks: ParagraphBlock[]): ParagraphBlock[] {
       !prev.style.tabStops?.length &&
       !isLikelyHeadingText(curText) &&
       !isLikelyHeadingText(prevText) &&
+      !/^[^:]{2,42}:\s/.test(curText) &&
       (cur.style.spaceBeforePt || 0) <= 3 &&
       (prev.role === 'bullet' || prev.style.listType !== 'none' || prev.style.align === 'left') &&
       cur.style.align === 'left' &&
