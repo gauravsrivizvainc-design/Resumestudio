@@ -1826,6 +1826,162 @@ body {
   font-weight: 600;
 }
 
+/* ── Interactive Page Rulers ───────────────────────────────────────────────── */
+
+.ruler-horizontal {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  height: 18px;
+  background: #f8fafc;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  user-select: none;
+  z-index: 15;
+}
+
+.ruler-vertical {
+  position: absolute;
+  top: 0;
+  left: -24px;
+  width: 18px;
+  background: #f8fafc;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  user-select: none;
+  z-index: 15;
+}
+
+.ruler-margin-shade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(148, 163, 184, 0.28);
+  pointer-events: none;
+}
+
+.ruler-margin-shade-v {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgba(148, 163, 184, 0.28);
+  pointer-events: none;
+}
+
+.ruler-tick-h {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  background: #94a3b8;
+  pointer-events: none;
+}
+
+.ruler-tick-h.major {
+  height: 9px;
+}
+
+.ruler-tick-h.minor {
+  height: 5px;
+}
+
+.ruler-tick-h span {
+  position: absolute;
+  top: -8px;
+  left: 2px;
+  font-size: 9px;
+  color: #475569;
+  line-height: 1;
+}
+
+.ruler-tick-v {
+  position: absolute;
+  right: 0;
+  height: 1px;
+  background: #94a3b8;
+  pointer-events: none;
+}
+
+.ruler-tick-v.major {
+  width: 9px;
+}
+
+.ruler-tick-v.minor {
+  width: 5px;
+}
+
+.ruler-tick-v span {
+  position: absolute;
+  left: -8px;
+  top: 2px;
+  font-size: 9px;
+  color: #475569;
+  line-height: 1;
+}
+
+.ruler-handle-h {
+  position: absolute;
+  top: 1px;
+  width: 8px;
+  height: 14px;
+  transform: translateX(-4px);
+  background: var(--brand-accent);
+  border-radius: 2px;
+  cursor: ew-resize;
+  z-index: 3;
+}
+
+.ruler-handle-edge-h {
+  position: absolute;
+  top: -1px;
+  width: 7px;
+  height: 18px;
+  transform: translateX(-3px);
+  background: #0f172a;
+  border-radius: 2px;
+  cursor: ew-resize;
+  z-index: 4;
+}
+
+.ruler-handle-v {
+  position: absolute;
+  left: 1px;
+  width: 14px;
+  height: 8px;
+  transform: translateY(-4px);
+  background: var(--brand-accent);
+  border-radius: 2px;
+  cursor: ns-resize;
+  z-index: 3;
+}
+
+.ruler-handle-edge-v {
+  position: absolute;
+  left: -1px;
+  width: 18px;
+  height: 7px;
+  transform: translateY(-3px);
+  background: #0f172a;
+  border-radius: 2px;
+  cursor: ns-resize;
+  z-index: 4;
+}
+
+.ruler-drag-tooltip {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 100;
+  box-shadow: var(--shadow-md);
+}
+
 /* ── Responsive Adjustments ────────────────────────────────────────────────── */
 
 @media (max-width: 1120px) {

@@ -193,7 +193,7 @@ function measureTextNodeLineSegments(
       continue;
     }
 
-    if (lastLineTop !== null && Math.abs(r.top - lastLineTop) > Math.max(4, fontSizePx * 0.45)) {
+    if (lastLineTop !== null && Math.abs(r.top - lastLineTop) > Math.max(2, fontSizePx * 0.45)) {
       flush();
     }
     lastLineTop = r.top;
@@ -236,6 +236,7 @@ export async function exportPdfBytes(doc: ResumeDocument): Promise<Uint8Array> {
 
     const scaleX = pageW / pageRect.width;
     const scaleY = pageH / pageRect.height;
+    const CSS_PX_TO_PT = 72 / 96; // getComputedStyle() values are unscaled by CSS transform: scale(zoom)
 
     // 1. Draw cell backgrounds, paragraph shading, borders, and divider lines
     const boxEls = pageEl.querySelectorAll<HTMLElement>('td, .resume-block, .resume-divider-line');
@@ -265,7 +266,7 @@ export async function exportPdfBytes(doc: ResumeDocument): Promise<Uint8Array> {
         const bw = parseFloat(widthStr) || 0;
         if (bw <= 0 || styleStr === 'none') return;
         const c = parseCssColor(colorStr);
-        const thickness = Math.max(0.5, bw * scaleY);
+        const thickness = Math.max(0.5, bw * CSS_PX_TO_PT);
         const dashArray = styleStr === 'dashed' ? [4, 3] : styleStr === 'dotted' ? [1.2, 2.2] : undefined;
         if (side === 'bottom') {
           pdfPage.drawLine({ start: { x, y: yBottom }, end: { x: x + w, y: yBottom }, thickness, color: rgb(c.r, c.g, c.b), dashArray });
@@ -293,7 +294,9 @@ export async function exportPdfBytes(doc: ResumeDocument): Promise<Uint8Array> {
     textParents.forEach((el) => {
       if (el.dataset.runKind === 'tab') return;
       const cs = window.getComputedStyle(el);
-      const fontSizePt = Math.max(6, parseFloat(cs.fontSize) * scaleY);
+      const rawFontPx = parseFloat(cs.fontSize);
+      const fontSizePt = Math.max(6, rawFontPx * CSS_PX_TO_PT);
+      const scaledFontPx = fontSizePt / scaleY;
       const bold = Number(cs.fontWeight) >= 600 || cs.fontWeight === 'bold';
       const italic = cs.fontStyle === 'italic';
       const font = pickFont(fontSet, cs.fontFamily, bold, italic);
@@ -311,7 +314,7 @@ export async function exportPdfBytes(doc: ResumeDocument): Promise<Uint8Array> {
         if (seenTextNodes.has(txtNode)) continue;
         seenTextNodes.add(txtNode);
 
-        const segs = measureTextNodeLineSegments(txtNode, pageRect, scaleX, scaleY, parseFloat(cs.fontSize));
+        const segs = measureTextNodeLineSegments(txtNode, pageRect, scaleX, scaleY, scaledFontPx);
         for (const seg of segs) {
           const textVal = isUpper ? seg.text.toUpperCase() : seg.text;
           const safeText = sanitizeWinAnsiText(textVal, font);

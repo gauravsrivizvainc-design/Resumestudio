@@ -7,6 +7,7 @@ import { paginateDocument } from '../engine/pagination/paginator';
 import { useDocumentStore } from '../store/documentStore';
 import { RichBlockEditor } from './RichBlockEditor';
 import { TableBlockEditor } from './TableBlockEditor';
+import { HorizontalRuler, VerticalRuler } from './PageRulers';
 
 interface WorkspaceCanvasProps {
   onEditLinkRequest: (blockId: string, runId?: string, url?: string, text?: string) => void;
@@ -491,6 +492,12 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ onEditLinkRequ
               height: `${pageHeightPx * zoom}px`,
             }}
           >
+            {!readOnly && page.pageNumber === 1 && (
+              <>
+                <HorizontalRuler page={doc.page} zoom={zoom} />
+                <VerticalRuler page={doc.page} zoom={zoom} />
+              </>
+            )}
             <div
               className={`resume-page ${readOnly ? 'preview-mode' : 'edit-mode'}`}
               data-page-index={page.pageNumber}
