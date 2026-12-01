@@ -861,9 +861,20 @@ export const DocumentProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       updater: (d) => {
         const sec = d.sections.find((s) => s.id === sectionId);
         if (!sec) return;
-        const last = sec.blocks[sec.blocks.length - 1];
-        if (last?.kind === 'divider') return;
-        sec.blocks.push(createDividerBlock({ color: '#CBD5E1' }));
+        const hasDivider = sec.blocks.some((b) => b.kind === 'divider');
+        if (hasDivider) return;
+        const div = createDividerBlock({
+          color: sec.isHeaderGroup ? d.defaults.accentColor : d.defaults.accentColor || '#1E3A5F',
+          thicknessPt: sec.isHeaderGroup ? 1.5 : 1,
+          spaceBeforePt: 1,
+          spaceAfterPt: 5,
+        });
+        if (sec.isHeaderGroup) {
+          sec.blocks.push(div);
+        } else {
+          // Place just below the section name (headingBlock)
+          sec.blocks.unshift(div);
+        }
       },
     });
   }, []);
@@ -891,9 +902,19 @@ export const DocumentProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       updater: (d) => {
         for (const sec of d.sections) {
           if (enabled) {
-            const hasDividerAtEnd = sec.blocks.length > 0 && sec.blocks[sec.blocks.length - 1].kind === 'divider';
-            if (!hasDividerAtEnd) {
-              sec.blocks.push(createDividerBlock({ color: sec.isHeaderGroup ? d.defaults.accentColor : '#CBD5E1', thicknessPt: sec.isHeaderGroup ? 1.5 : 1 }));
+            const hasDivider = sec.blocks.some((b) => b.kind === 'divider');
+            if (!hasDivider) {
+              const div = createDividerBlock({
+                color: d.defaults.accentColor || '#1E3A5F',
+                thicknessPt: sec.isHeaderGroup ? 1.5 : 1,
+                spaceBeforePt: 1,
+                spaceAfterPt: 5,
+              });
+              if (sec.isHeaderGroup) {
+                sec.blocks.push(div);
+              } else {
+                sec.blocks.unshift(div);
+              }
             }
           } else {
             sec.blocks = sec.blocks.filter((b) => b.kind !== 'divider');

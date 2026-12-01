@@ -318,7 +318,16 @@ export function createDefaultSectionBlocks(title: string, defaults: DocumentDefa
     'heading'
   );
 
-  const blocks: BlockNode[] = [];
+  const blocks: BlockNode[] = [
+    createDividerBlock({
+      color: defaults.accentColor || '#1E3A5F',
+      thicknessPt: 1,
+      lineStyle: 'solid',
+      widthPct: 100,
+      spaceBeforePt: 1,
+      spaceAfterPt: 5,
+    }),
+  ];
   if (lower.includes('summary') || lower.includes('profile')) {
     blocks.push(
       createParagraphBlock(
@@ -446,17 +455,6 @@ export function createDefaultSectionBlocks(title: string, defaults: DocumentDefa
       )
     );
   }
-
-  blocks.push(
-    createDividerBlock({
-      color: defaults.accentColor ? '#CBD5E1' : '#D1D5DB',
-      thicknessPt: 1,
-      lineStyle: 'solid',
-      widthPct: 100,
-      spaceBeforePt: 4,
-      spaceAfterPt: 6,
-    })
-  );
 
   return {
     id: createId('sec'),

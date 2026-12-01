@@ -561,11 +561,11 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ onEditLinkRequ
                           >
                             <Plus size={11} /> Add bullet
                           </button>
-                          {item.block.kind !== 'divider' && (
+                          {!doc.sections.find((s) => s.id === item.sectionId)?.blocks.some((b) => b.kind === 'divider') && (
                             <button
                               type="button"
                               onClick={() => addDividerToSection(item.sectionId)}
-                              title="Add editable divider line after this section"
+                              title="Add editable divider line below section name"
                             >
                               <Minus size={11} /> Add divider
                             </button>
