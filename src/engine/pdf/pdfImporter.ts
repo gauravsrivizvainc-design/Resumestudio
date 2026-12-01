@@ -287,7 +287,9 @@ function buildParagraphFromLine(
   for (const atom of line.atoms) {
     if (prevEndX !== null) {
       const gap = atom.x - prevEndX;
-      if (gap > Math.max(28, atom.fontSizePt * 3.5)) {
+      const leftSoFar = runs.map((r) => r.text).join('').trim();
+      const isSkillCategoryColon = /:\s*$/.test(leftSoFar);
+      if (gap > Math.max(28, atom.fontSizePt * 3.5) && !isSkillCategoryColon) {
         runs.push({ id: createId('run'), kind: 'tab', text: '\t', style: {} });
         hasRightTab = true;
       } else if (gap > atom.fontSizePt * 0.16 && !/\s$/.test(runs[runs.length - 1]?.text || '') && !/^\s/.test(atom.text)) {

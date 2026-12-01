@@ -7,18 +7,20 @@ import {
   Link2,
   Pencil,
   Plus,
+  Sparkles,
   Trash2,
   Type,
 } from 'lucide-react';
 import { PAPER_PRESETS, PaperSizePreset } from '../types/document';
 import { collectAllHyperlinks, formatHyperlinkHref } from '../utils/documentHelpers';
 import { useDocumentStore } from '../store/documentStore';
+import { QuickAddPanel } from './QuickAddPanel';
 
 interface RightSidebarProps {
   onOpenLinkModalForNew: () => void;
 }
 
-type InspectorTab = 'layout' | 'typography' | 'links' | 'diagnostics';
+type InspectorTab = 'quick' | 'layout' | 'typography' | 'links' | 'diagnostics';
 
 export const RightSidebar: React.FC<RightSidebarProps> = ({ onOpenLinkModalForNew }) => {
   const {
@@ -83,6 +85,9 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ onOpenLinkModalForNe
   return (
     <aside className="sidebar-right" aria-label="Document Settings and Hyperlinks">
       <div className="inspector-tabs">
+        <button type="button" className={tab === 'quick' ? 'active' : ''} onClick={() => setTab('quick')}>
+          <Sparkles size={13} /> Quick
+        </button>
         <button type="button" className={tab === 'layout' ? 'active' : ''} onClick={() => setTab('layout')}>
           <Layout size={13} /> Page
         </button>
@@ -99,6 +104,8 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ onOpenLinkModalForNe
       </div>
 
       <div className="inspector-body">
+        {tab === 'quick' && <QuickAddPanel />}
+
         {tab === 'layout' && (
           <div className="inspector-stack">
             <div className="inspector-group">

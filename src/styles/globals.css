@@ -768,7 +768,7 @@ body {
 
 .inspector-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   border-bottom: 1px solid var(--border-subtle);
   background: #f8fafc;
   flex-shrink: 0;
@@ -1286,6 +1286,13 @@ body {
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
+}
+
+.resume-tab-row > :last-child {
+  margin-left: auto;
+  text-align: right;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .resume-table-wrap {
@@ -1984,6 +1991,149 @@ body {
   pointer-events: none;
   z-index: 100;
   box-shadow: var(--shadow-md);
+}
+
+/* ── Quick Add Bullets & Technical Skills Cards ────────────────────────────── */
+
+.quick-add-card {
+  padding: 10px;
+  border: 1.5px solid #15803d;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quick-add-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1e3a5f;
+  letter-spacing: 0.04em;
+}
+
+.quick-add-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.quick-add-controls select {
+  width: 100%;
+  padding: 5px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+  background: #ffffff;
+  color: var(--text-primary);
+}
+
+.quick-add-card textarea {
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 12px;
+  resize: vertical;
+  outline: none;
+}
+
+.quick-add-card textarea:focus {
+  border-color: #15803d;
+}
+
+.quick-add-btn {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: #15803d;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quick-add-btn:hover {
+  background: #166534;
+}
+
+.skills-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skill-card {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+}
+
+.skill-card-inputs {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 0.9fr 1.3fr;
+  gap: 6px;
+}
+
+.skill-cat-input,
+.skill-val-input {
+  width: 100%;
+  padding: 6px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 11.5px;
+  background: #ffffff;
+  color: var(--text-primary);
+  resize: vertical;
+  outline: none;
+}
+
+.skill-cat-input {
+  font-weight: 700;
+}
+
+.skill-cat-input:focus,
+.skill-val-input:focus {
+  border-color: var(--brand-accent);
+}
+
+.skill-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.skill-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.skill-card-actions button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.skill-card-actions button.danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: #fca5a5;
 }
 
 /* ── Responsive Adjustments ────────────────────────────────────────────────── */
