@@ -1,5 +1,5 @@
 import { PAPER_PRESETS, ResumeDocument } from '../../types/document';
-import { createDefaultSectionBlocks, createParagraphBlock } from '../../utils/documentHelpers';
+import { createDefaultSectionBlocks, createDividerBlock, createParagraphBlock } from '../../utils/documentHelpers';
 import { createId } from '../../utils/id';
 
 export function createBlankResume(): ResumeDocument {
@@ -66,6 +66,7 @@ export function createBlankResume(): ResumeDocument {
               { id: createId('r'), kind: 'text', text: 'github.com/username', style: { color: '#1155CC', underline: true, fontSizePt: 9.5 }, hyperlink: { url: 'https://github.com/username' } },
             ],
           },
+          createDividerBlock({ color: '#1E3A5F', thicknessPt: 1.5, spaceBeforePt: 4, spaceAfterPt: 6 }),
         ],
       },
       createDefaultSectionBlocks('Professional Summary', defaults),

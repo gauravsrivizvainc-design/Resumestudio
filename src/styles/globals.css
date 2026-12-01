@@ -1303,10 +1303,125 @@ body {
 }
 
 .section-inline-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 2px;
   margin-bottom: 6px;
   opacity: 0;
   transition: opacity 0.15s;
+}
+
+.resume-divider-host {
+  position: relative;
+  width: 100%;
+  border-radius: 3px;
+  transition: background 0.12s, outline-color 0.12s;
+}
+
+.resume-divider-host:not(.is-readonly) {
+  cursor: pointer;
+}
+
+.resume-divider-host:not(.is-readonly):hover {
+  outline: 1px dashed rgba(37, 99, 235, 0.4);
+  outline-offset: 2px;
+  background: rgba(239, 246, 255, 0.25);
+}
+
+.resume-divider-host.is-focused:not(.is-readonly) {
+  outline: 1.5px solid rgba(37, 99, 235, 0.7);
+  outline-offset: 2px;
+  background: rgba(239, 246, 255, 0.35);
+}
+
+.resume-divider-line {
+  height: 0;
+}
+
+.divider-editor-bar {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  z-index: 25;
+  white-space: nowrap;
+}
+
+.divider-editor-bar select {
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.divider-editor-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.divider-editor-bar button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.divider-editor-bar button.active {
+  background: var(--brand-accent-soft);
+  border-color: #bfdbfe;
+  color: var(--brand-accent);
+}
+
+.divider-editor-bar button.danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.divider-color-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+}
+
+.divider-color-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.divider-color-btn input[type='color'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .resume-page.edit-mode:hover .section-inline-add,

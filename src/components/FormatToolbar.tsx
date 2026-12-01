@@ -11,6 +11,7 @@ import {
   Link2,
   List,
   ListOrdered,
+  Minus,
   Scissors,
   Underline,
 } from 'lucide-react';
@@ -47,6 +48,7 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ onOpenLinkModal })
     applyRunStyleToSelection,
     applyParagraphStyle,
     insertPageBreakAfter,
+    insertDividerAfter,
   } = useDocumentStore();
 
   if (!doc || mode === 'preview') return null;
@@ -306,6 +308,17 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ onOpenLinkModal })
         title="Insert / Edit Hyperlink"
       >
         <Link2 size={14} />
+      </button>
+
+      <button
+        type="button"
+        className="tb-btn"
+        disabled={!activePara || found?.location !== 'section'}
+        onMouseDown={keepFocus}
+        onClick={() => activePara && insertDividerAfter(activePara.id)}
+        title="Insert Editable Divider After Selected Line"
+      >
+        <Minus size={14} />
       </button>
 
       <button

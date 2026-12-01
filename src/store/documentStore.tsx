@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState } from 'react';
 import {
   BlockNode,
+  DividerBlock,
   DocumentDefaults,
   HeaderFooterArea,
   PageDimensions,
@@ -13,6 +14,7 @@ import {
   cloneSection,
   computeNumberedListIndices,
   createDefaultSectionBlocks,
+  createDividerBlock,
   createParagraphBlock,
   findParagraphById,
   mergeAdjacentRuns,
@@ -191,6 +193,10 @@ interface DocumentContextValue {
   updateHyperlinkByRunId: (blockId: string, runId: string, newUrl: string, newText?: string) => void;
   deleteHyperlinkByRunId: (blockId: string, runId: string) => void;
   insertPageBreakAfter: (blockId: string) => void;
+  insertDividerAfter: (blockId: string) => void;
+  addDividerToSection: (sectionId: string) => void;
+  updateDivider: (blockId: string, patch: Partial<DividerBlock>) => void;
+  setAllSectionDividers: (enabled: boolean) => void;
   mutateRaw: (updater: (draft: ResumeDocument) => void, structural?: boolean) => void;
 }
 
@@ -492,6 +498,8 @@ export const DocumentProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 runs: orig.runs.map((r) => ({ ...r, id: createId('run'), style: { ...r.style } })),
                 style: { ...orig.style },
               });
+            } else if (orig.kind === 'divider') {
+              sec.blocks.splice(idx + 1, 0, { ...orig, id: createId('div') });
             }
             return;
           }
@@ -825,6 +833,76 @@ export const DocumentProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   }, []);
 
+  const insertDividerAfter = useCallback((blockId: string) => {
+    dispatch({
+      type: 'MUTATE_DOC',
+      structural: true,
+      updater: (d) => {
+        const div = createDividerBlock({ color: '#CBD5E1' });
+        for (const sec of d.sections) {
+          if (sec.headingBlock?.id === blockId) {
+            sec.blocks.unshift(div);
+            return;
+          }
+          const idx = sec.blocks.findIndex((b) => b.id === blockId);
+          if (idx >= 0) {
+            sec.blocks.splice(idx + 1, 0, div);
+            return;
+          }
+        }
+      },
+    });
+  }, []);
+
+  const addDividerToSection = useCallback((sectionId: string) => {
+    dispatch({
+      type: 'MUTATE_DOC',
+      structural: true,
+      updater: (d) => {
+        const sec = d.sections.find((s) => s.id === sectionId);
+        if (!sec) return;
+        const last = sec.blocks[sec.blocks.length - 1];
+        if (last?.kind === 'divider') return;
+        sec.blocks.push(createDividerBlock({ color: '#CBD5E1' }));
+      },
+    });
+  }, []);
+
+  const updateDivider = useCallback((blockId: string, patch: Partial<DividerBlock>) => {
+    dispatch({
+      type: 'MUTATE_DOC',
+      coalesceKey: `div_${blockId}`,
+      updater: (d) => {
+        for (const sec of d.sections) {
+          const blk = sec.blocks.find((b) => b.id === blockId);
+          if (blk && blk.kind === 'divider') {
+            Object.assign(blk, patch);
+            return;
+          }
+        }
+      },
+    });
+  }, []);
+
+  const setAllSectionDividers = useCallback((enabled: boolean) => {
+    dispatch({
+      type: 'MUTATE_DOC',
+      structural: true,
+      updater: (d) => {
+        for (const sec of d.sections) {
+          if (enabled) {
+            const hasDividerAtEnd = sec.blocks.length > 0 && sec.blocks[sec.blocks.length - 1].kind === 'divider';
+            if (!hasDividerAtEnd) {
+              sec.blocks.push(createDividerBlock({ color: sec.isHeaderGroup ? d.defaults.accentColor : '#CBD5E1', thicknessPt: sec.isHeaderGroup ? 1.5 : 1 }));
+            }
+          } else {
+            sec.blocks = sec.blocks.filter((b) => b.kind !== 'divider');
+          }
+        }
+      },
+    });
+  }, []);
+
   const mutateRaw = useCallback((updater: (draft: ResumeDocument) => void, structural = false) => {
     dispatch({ type: 'MUTATE_DOC', updater, structural });
   }, []);
@@ -875,6 +953,10 @@ export const DocumentProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         updateHyperlinkByRunId,
         deleteHyperlinkByRunId,
         insertPageBreakAfter,
+        insertDividerAfter,
+        addDividerToSection,
+        updateDivider,
+        setAllSectionDividers,
         mutateRaw,
       }}
     >

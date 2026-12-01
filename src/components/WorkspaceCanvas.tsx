@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Copy, Plus, Scissors, Trash2 } from 'lucide-react';
-import { BlockNode, InlineRun, ParagraphBlock } from '../types/document';
+import { AlignCenter, AlignLeft, AlignRight, Copy, Minus, Plus, Scissors, Trash2 } from 'lucide-react';
+import { BlockNode, DividerBlock, InlineRun, ParagraphBlock } from '../types/document';
 import { ptToPx } from '../utils/documentHelpers';
 import { createId } from '../utils/id';
 import { paginateDocument } from '../engine/pagination/paginator';
@@ -22,8 +22,11 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ onEditLinkRequ
     setTotalPages,
     setCurrentPage,
     selection,
+    setSelection,
     deleteBlock,
     duplicateBlock,
+    addDividerToSection,
+    updateDivider,
     mutateRaw,
   } = useDocumentStore();
 
@@ -239,7 +242,12 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ onEditLinkRequ
             },
           ],
         };
-        sec.blocks.push(newP);
+        const last = sec.blocks[sec.blocks.length - 1];
+        if (last?.kind === 'divider') {
+          sec.blocks.splice(sec.blocks.length - 1, 0, newP);
+        } else {
+          sec.blocks.push(newP);
+        }
       }, true);
     },
     [mutateRaw]
@@ -275,6 +283,147 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ onEditLinkRequ
           >
             <Trash2 size={12} />
           </button>
+        </div>
+      );
+    }
+
+    if (block.kind === 'divider') {
+      const isSelected = !readOnly && selection.blockId === block.id;
+      const alignMargins =
+        block.align === 'left'
+          ? { marginLeft: 0, marginRight: 'auto' }
+          : block.align === 'right'
+            ? { marginLeft: 'auto', marginRight: 0 }
+            : { marginLeft: 'auto', marginRight: 'auto' };
+
+      return (
+        <div
+          key={block.id}
+          data-block-id={block.id}
+          className={`resume-divider-host ${isSelected ? 'is-focused' : ''} ${readOnly ? 'is-readonly' : ''}`}
+          style={{
+            paddingTop: `${ptToPx(block.spaceBeforePt)}px`,
+            paddingBottom: `${ptToPx(block.spaceAfterPt)}px`,
+          }}
+          onClick={(e) => {
+            if (readOnly) return;
+            e.stopPropagation();
+            setSelection({
+              blockId: block.id,
+              sectionId,
+              location: 'section',
+              startOffset: 0,
+              endOffset: 0,
+              selectedText: '',
+              activeLinkUrl: undefined,
+              activeRunId: undefined,
+            });
+          }}
+          title={readOnly ? undefined : 'Click to edit section divider'}
+        >
+          <div
+            className="resume-divider-line"
+            style={{
+              width: `${block.widthPct}%`,
+              borderBottomWidth: `${ptToPx(block.thicknessPt)}px`,
+              borderBottomStyle: block.lineStyle,
+              borderBottomColor: block.color,
+              ...alignMargins,
+            }}
+          />
+          {isSelected && (
+            <div
+              className="divider-editor-bar"
+              contentEditable={false}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <label className="divider-color-btn" title="Divider Color">
+                <span className="divider-color-swatch" style={{ backgroundColor: block.color }} />
+                <input
+                  type="color"
+                  value={block.color}
+                  onChange={(e) => updateDivider(block.id, { color: e.target.value })}
+                />
+              </label>
+
+              <select
+                value={block.lineStyle}
+                onChange={(e) =>
+                  updateDivider(block.id, { lineStyle: e.target.value as DividerBlock['lineStyle'] })
+                }
+                title="Line Style"
+              >
+                <option value="solid">Solid</option>
+                <option value="dashed">Dashed</option>
+                <option value="dotted">Dotted</option>
+              </select>
+
+              <select
+                value={String(block.thicknessPt)}
+                onChange={(e) => updateDivider(block.id, { thicknessPt: Number(e.target.value) })}
+                title="Line Thickness"
+              >
+                <option value="0.5">0.5 pt</option>
+                <option value="1">1 pt</option>
+                <option value="1.5">1.5 pt</option>
+                <option value="2">2 pt</option>
+                <option value="3">3 pt</option>
+              </select>
+
+              <select
+                value={String(block.widthPct)}
+                onChange={(e) => updateDivider(block.id, { widthPct: Number(e.target.value) })}
+                title="Divider Width"
+              >
+                <option value="100">100%</option>
+                <option value="85">85%</option>
+                <option value="75">75%</option>
+                <option value="50">50%</option>
+                <option value="25">25%</option>
+              </select>
+
+              <button
+                type="button"
+                className={block.align === 'left' ? 'active' : ''}
+                onClick={() => updateDivider(block.id, { align: 'left' })}
+                title="Align Left"
+              >
+                <AlignLeft size={12} />
+              </button>
+              <button
+                type="button"
+                className={block.align === 'center' ? 'active' : ''}
+                onClick={() => updateDivider(block.id, { align: 'center' })}
+                title="Align Center"
+              >
+                <AlignCenter size={12} />
+              </button>
+              <button
+                type="button"
+                className={block.align === 'right' ? 'active' : ''}
+                onClick={() => updateDivider(block.id, { align: 'right' })}
+                title="Align Right"
+              >
+                <AlignRight size={12} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => duplicateBlock(block.id)}
+                title="Duplicate Divider"
+              >
+                <Copy size={12} />
+              </button>
+              <button
+                type="button"
+                className="danger"
+                onClick={() => deleteBlock(block.id)}
+                title="Remove Divider"
+              >
+                <Trash2 size={12} />
+              </button>
+            </div>
+          )}
         </div>
       );
     }
@@ -405,6 +554,15 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ onEditLinkRequ
                           >
                             <Plus size={11} /> Add bullet
                           </button>
+                          {item.block.kind !== 'divider' && (
+                            <button
+                              type="button"
+                              onClick={() => addDividerToSection(item.sectionId)}
+                              title="Add editable divider line after this section"
+                            >
+                              <Minus size={11} /> Add divider
+                            </button>
+                          )}
                         </div>
                       )}
                     </React.Fragment>

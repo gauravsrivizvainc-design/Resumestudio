@@ -1,6 +1,7 @@
 import JSZip from 'jszip';
 import {
   BlockNode,
+  DividerBlock,
   InlineRun,
   ParagraphBlock,
   ResumeDocument,
@@ -289,9 +290,30 @@ function buildTableXml(tbl: TableBlock, reg: RelRegistry): string {
   return `<w:tbl>${tblPrXml}${tblGridXml}${rowsXml}</w:tbl>`;
 }
 
+function buildDividerXml(div: DividerBlock): string {
+  const before = ptToTwips(div.spaceBeforePt ?? 4);
+  const after = ptToTwips(div.spaceAfterPt ?? 6);
+  const sz = Math.max(4, Math.round((div.thicknessPt || 1) * 8));
+  const val = div.lineStyle === 'dashed' ? 'dashed' : div.lineStyle === 'dotted' ? 'dotted' : 'single';
+  const color = (div.color || '#CBD5E1').replace('#', '');
+  const indXml =
+    div.widthPct < 100
+      ? (() => {
+          const marginSpan = Math.max(0, Math.round(486 * ((100 - div.widthPct) / 100)));
+          const leftPt = div.align === 'left' ? 0 : div.align === 'right' ? marginSpan : Math.round(marginSpan / 2);
+          const rightPt = div.align === 'right' ? 0 : div.align === 'left' ? marginSpan : Math.round(marginSpan / 2);
+          return `<w:ind w:left="${ptToTwips(leftPt)}" w:right="${ptToTwips(rightPt)}"/>`;
+        })()
+      : '';
+  return `<w:p><w:pPr><w:spacing w:before="${before}" w:after="${after}" w:line="24" w:lineRule="exact"/>${indXml}<w:pBdr><w:bottom w:val="${val}" w:sz="${sz}" w:space="1" w:color="${escapeXml(
+    color
+  )}"/></w:pBdr></w:pPr></w:p>`;
+}
+
 function buildBlockXml(blk: BlockNode, reg: RelRegistry): string {
   if (blk.kind === 'paragraph') return buildParagraphXml(blk, reg);
   if (blk.kind === 'table') return buildTableXml(blk, reg);
+  if (blk.kind === 'divider') return buildDividerXml(blk);
   if (blk.kind === 'pageBreak') return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
   if (blk.kind === 'opaque') return blk.rawXml;
   return '';

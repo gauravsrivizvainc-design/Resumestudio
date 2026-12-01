@@ -28,6 +28,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ onOpenLinkModalForNe
     updateHeaderFooter,
     updateHyperlinkByRunId,
     deleteHyperlinkByRunId,
+    setAllSectionDividers,
     mutateRaw,
   } = useDocumentStore();
 
@@ -255,6 +256,21 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ onOpenLinkModalForNe
                   value={doc.defaults.accentColor}
                   onChange={(e) => updateDefaults({ accentColor: e.target.value.toUpperCase() })}
                 />
+              </div>
+            </div>
+
+            <div className="inspector-group">
+              <div className="group-title">Section Dividers</div>
+              <div className="mini-pills">
+                <button type="button" onClick={() => setAllSectionDividers(true)}>
+                  Add After Each Section
+                </button>
+                <button type="button" onClick={() => setAllSectionDividers(false)}>
+                  Remove All Dividers
+                </button>
+              </div>
+              <div className="hint-text">
+                Optional dividers can be added per section on the canvas. Click any divider line to edit its color, style, thickness, width, or alignment.
               </div>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import {
   BlockNode,
+  DividerBlock,
   DocumentDefaults,
   HyperlinkSummaryItem,
   InlineRun,
@@ -83,6 +84,7 @@ export function cloneParagraph(p: ParagraphBlock, newIds = false): ParagraphBloc
 
 export function cloneBlock(b: BlockNode, newIds = false): BlockNode {
   if (b.kind === 'paragraph') return cloneParagraph(b, newIds);
+  if (b.kind === 'divider') return { ...b, id: newIds ? createId('div') : b.id };
   if (b.kind === 'pageBreak') return { id: newIds ? createId('pb') : b.id, kind: 'pageBreak' };
   if (b.kind === 'opaque') return { ...b, id: newIds ? createId('op') : b.id };
   const tbl: TableBlock = {
@@ -281,6 +283,20 @@ export function computeNumberedListIndices(doc: ResumeDocument): void {
   }
 }
 
+export function createDividerBlock(overrides: Partial<Omit<DividerBlock, 'id' | 'kind'>> = {}): DividerBlock {
+  return {
+    id: createId('div'),
+    kind: 'divider',
+    color: overrides.color || '#CBD5E1',
+    thicknessPt: overrides.thicknessPt ?? 1,
+    lineStyle: overrides.lineStyle || 'solid',
+    widthPct: overrides.widthPct ?? 100,
+    align: overrides.align || 'center',
+    spaceBeforePt: overrides.spaceBeforePt ?? 4,
+    spaceAfterPt: overrides.spaceAfterPt ?? 6,
+  };
+}
+
 export function createDefaultSectionBlocks(title: string, defaults: DocumentDefaults): ResumeSection {
   const lower = title.toLowerCase();
   const accent = defaults.accentColor || '#1E3A5F';
@@ -430,6 +446,17 @@ export function createDefaultSectionBlocks(title: string, defaults: DocumentDefa
       )
     );
   }
+
+  blocks.push(
+    createDividerBlock({
+      color: defaults.accentColor ? '#CBD5E1' : '#D1D5DB',
+      thicknessPt: 1,
+      lineStyle: 'solid',
+      widthPct: 100,
+      spaceBeforePt: 4,
+      spaceAfterPt: 6,
+    })
+  );
 
   return {
     id: createId('sec'),

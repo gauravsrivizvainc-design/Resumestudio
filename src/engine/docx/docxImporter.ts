@@ -255,8 +255,26 @@ function parseParagraphElement(
     rawPPrXml,
   };
 
-  // Detect bullet characters typed directly in text if numPr wasn't set
+  // Preserve empty border-bottom paragraphs (section divider lines) as editable DividerBlocks
   const text = paragraphPlainText(pBlock).trim();
+  if (!text && style.border?.bottom && runs.every((r) => !r.text.trim())) {
+    const bStyle = style.border.bottom.style;
+    const lineStyle = bStyle === 'dashed' ? 'dashed' : bStyle === 'dotted' ? 'dotted' : 'solid';
+    outputBlocks.push({
+      id: createId('div'),
+      kind: 'divider',
+      color: style.border.bottom.color || '#CBD5E1',
+      thicknessPt: style.border.bottom.sizePt || 1,
+      lineStyle,
+      widthPct: 100,
+      align: 'center',
+      spaceBeforePt: style.spaceBeforePt ?? 4,
+      spaceAfterPt: style.spaceAfterPt ?? 6,
+    });
+    return { blocks: outputBlocks };
+  }
+
+  // Detect bullet characters typed directly in text if numPr wasn't set
   if (!pBlock.style.listType && /^[•·▪●◦‣]\s+/.test(text)) {
     pBlock.style.listType = 'bullet';
     pBlock.role = 'bullet';

@@ -54,26 +54,40 @@ export const LeftSidebar: React.FC = () => {
 
   const handleAddEntry = (sectionId: string) => {
     const d = doc.defaults;
-    addBlockToSection(sectionId, {
-      id: createId('p'),
-      kind: 'paragraph',
-      role: 'role',
-      style: { spaceBeforePt: 6, spaceAfterPt: 2, keepNext: true, tabStops: [{ posPt: 486, align: 'right' }] },
-      runs: [
-        { id: createId('run'), kind: 'text', text: 'New Entry Title — Organization', style: { bold: true, fontFamily: d.fontFamily, fontSizePt: d.fontSizePt } },
-        { id: createId('run'), kind: 'tab', text: '\t', style: {} },
-        { id: createId('run'), kind: 'text', text: '2024 – Present', style: { italic: true, color: '#555555', fontFamily: d.fontFamily, fontSizePt: d.fontSizePt } },
-      ],
-    });
-    addBlockToSection(sectionId, {
-      id: createId('p'),
-      kind: 'paragraph',
-      role: 'bullet',
-      style: { listType: 'bullet', indentLeftPt: 18, indentHangingPt: 11, spaceAfterPt: 2, lineHeight: d.lineHeight },
-      runs: [
-        { id: createId('run'), kind: 'text', text: 'Describe impact, deliverables, and metrics.', style: { fontFamily: d.fontFamily, fontSizePt: d.fontSizePt, color: d.color } },
-      ],
-    });
+    const sec = doc.sections.find((s) => s.id === sectionId);
+    // Insert before a trailing divider if present so the section divider stays at the bottom
+    const nonDividerLast = sec
+      ? [...sec.blocks].reverse().find((b) => b.kind !== 'divider')
+      : undefined;
+    const roleId = createId('p');
+    addBlockToSection(
+      sectionId,
+      {
+        id: roleId,
+        kind: 'paragraph',
+        role: 'role',
+        style: { spaceBeforePt: 6, spaceAfterPt: 2, keepNext: true, tabStops: [{ posPt: 486, align: 'right' }] },
+        runs: [
+          { id: createId('run'), kind: 'text', text: 'New Entry Title — Organization', style: { bold: true, fontFamily: d.fontFamily, fontSizePt: d.fontSizePt } },
+          { id: createId('run'), kind: 'tab', text: '\t', style: {} },
+          { id: createId('run'), kind: 'text', text: '2024 – Present', style: { italic: true, color: '#555555', fontFamily: d.fontFamily, fontSizePt: d.fontSizePt } },
+        ],
+      },
+      nonDividerLast?.id
+    );
+    addBlockToSection(
+      sectionId,
+      {
+        id: createId('p'),
+        kind: 'paragraph',
+        role: 'bullet',
+        style: { listType: 'bullet', indentLeftPt: 18, indentHangingPt: 11, spaceAfterPt: 2, lineHeight: d.lineHeight },
+        runs: [
+          { id: createId('run'), kind: 'text', text: 'Describe impact, deliverables, and metrics.', style: { fontFamily: d.fontFamily, fontSizePt: d.fontSizePt, color: d.color } },
+        ],
+      },
+      roleId
+    );
   };
 
   const commitRename = (sectionId: string) => {

@@ -16,6 +16,9 @@ export interface PaginatedPage {
 
 function estimateBlockHeightPx(block: BlockNode, contentWidthPx: number, defaultFontSizePt: number): number {
   if (block.kind === 'pageBreak') return 0;
+  if (block.kind === 'divider') {
+    return ptToPx((block.spaceBeforePt ?? 4) + (block.spaceAfterPt ?? 6) + (block.thicknessPt ?? 1));
+  }
   if (block.kind === 'opaque') return 36;
 
   if (block.kind === 'paragraph') {

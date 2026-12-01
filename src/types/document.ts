@@ -144,6 +144,18 @@ export interface TableBlock {
   rawTblGridXml?: string;
 }
 
+export interface DividerBlock {
+  id: string;
+  kind: 'divider';
+  color: string;
+  thicknessPt: number;
+  lineStyle: 'solid' | 'dashed' | 'dotted';
+  widthPct: number;
+  align: 'left' | 'center' | 'right';
+  spaceBeforePt: number;
+  spaceAfterPt: number;
+}
+
 export interface PageBreakBlock {
   id: string;
   kind: 'pageBreak';
@@ -156,7 +168,7 @@ export interface OpaqueBlock {
   rawXml: string;
 }
 
-export type BlockNode = ParagraphBlock | TableBlock | PageBreakBlock | OpaqueBlock;
+export type BlockNode = ParagraphBlock | TableBlock | DividerBlock | PageBreakBlock | OpaqueBlock;
 
 export interface ResumeSection {
   id: string;

@@ -1,5 +1,5 @@
 import { PDFDocument, PDFFont, PDFName, PDFPage, PDFString, StandardFonts, rgb } from 'pdf-lib';
-import { ResumeDocument } from '../../types/document';
+import { DividerBlock, ResumeDocument } from '../../types/document';
 import { formatHyperlinkHref, paragraphPlainText } from '../../utils/documentHelpers';
 
 type FontFamilyBucket = 'sans' | 'serif' | 'mono';
@@ -237,12 +237,13 @@ export async function exportPdfBytes(doc: ResumeDocument): Promise<Uint8Array> {
     const scaleX = pageW / pageRect.width;
     const scaleY = pageH / pageRect.height;
 
-    // 1. Draw cell backgrounds, paragraph shading, and borders
-    const boxEls = pageEl.querySelectorAll<HTMLElement>('td, .resume-block');
+    // 1. Draw cell backgrounds, paragraph shading, borders, and divider lines
+    const boxEls = pageEl.querySelectorAll<HTMLElement>('td, .resume-block, .resume-divider-line');
     boxEls.forEach((box) => {
       const cs = window.getComputedStyle(box);
       const rect = box.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
+      if (rect.width <= 0 || rect.height < 0) return;
+      if (rect.height === 0 && !box.classList.contains('resume-divider-line')) return;
       const x = (rect.left - pageRect.left) * scaleX;
       const w = rect.width * scaleX;
       const h = rect.height * scaleY;
@@ -265,14 +266,15 @@ export async function exportPdfBytes(doc: ResumeDocument): Promise<Uint8Array> {
         if (bw <= 0 || styleStr === 'none') return;
         const c = parseCssColor(colorStr);
         const thickness = Math.max(0.5, bw * scaleY);
+        const dashArray = styleStr === 'dashed' ? [4, 3] : styleStr === 'dotted' ? [1.2, 2.2] : undefined;
         if (side === 'bottom') {
-          pdfPage.drawLine({ start: { x, y: yBottom }, end: { x: x + w, y: yBottom }, thickness, color: rgb(c.r, c.g, c.b) });
+          pdfPage.drawLine({ start: { x, y: yBottom }, end: { x: x + w, y: yBottom }, thickness, color: rgb(c.r, c.g, c.b), dashArray });
         } else if (side === 'top') {
-          pdfPage.drawLine({ start: { x, y: yBottom + h }, end: { x: x + w, y: yBottom + h }, thickness, color: rgb(c.r, c.g, c.b) });
+          pdfPage.drawLine({ start: { x, y: yBottom + h }, end: { x: x + w, y: yBottom + h }, thickness, color: rgb(c.r, c.g, c.b), dashArray });
         } else if (side === 'left') {
-          pdfPage.drawLine({ start: { x, y: yBottom }, end: { x, y: yBottom + h }, thickness, color: rgb(c.r, c.g, c.b) });
+          pdfPage.drawLine({ start: { x, y: yBottom }, end: { x, y: yBottom + h }, thickness, color: rgb(c.r, c.g, c.b), dashArray });
         } else {
-          pdfPage.drawLine({ start: { x: x + w, y: yBottom }, end: { x: x + w, y: yBottom + h }, thickness, color: rgb(c.r, c.g, c.b) });
+          pdfPage.drawLine({ start: { x: x + w, y: yBottom }, end: { x: x + w, y: yBottom + h }, thickness, color: rgb(c.r, c.g, c.b), dashArray });
         }
       };
 
@@ -376,13 +378,19 @@ async function exportPdfFallbackFromAst(doc: ResumeDocument, pdfDoc: PDFDocument
 
   for (const sec of doc.sections) {
     if (!sec.visible) continue;
-    const allBlocks: Array<{ kind: 'paragraph'; p: typeof sec.headingBlock } | { kind: 'pageBreak' }> = [];
+    const allBlocks: Array<
+      | { kind: 'paragraph'; p: typeof sec.headingBlock }
+      | { kind: 'divider'; d: DividerBlock }
+      | { kind: 'pageBreak' }
+    > = [];
     if (sec.headingBlock) {
       allBlocks.push({ kind: 'paragraph', p: sec.headingBlock });
     }
     for (const b of sec.blocks) {
       if (b.kind === 'pageBreak') {
         allBlocks.push({ kind: 'pageBreak' });
+      } else if (b.kind === 'divider') {
+        allBlocks.push({ kind: 'divider', d: b });
       } else if (b.kind === 'paragraph') {
         allBlocks.push({ kind: 'paragraph', p: b });
       } else if (b.kind === 'table') {
@@ -400,6 +408,30 @@ async function exportPdfFallbackFromAst(doc: ResumeDocument, pdfDoc: PDFDocument
       if (item.kind === 'pageBreak') {
         page = pdfDoc.addPage([doc.page.widthPt, doc.page.heightPt]);
         cursorY = doc.page.heightPt - doc.page.marginTopPt;
+        continue;
+      }
+      if (item.kind === 'divider') {
+        const div = item.d;
+        const needed = (div.spaceBeforePt ?? 4) + (div.spaceAfterPt ?? 6) + (div.thicknessPt ?? 1);
+        ensureSpace(needed);
+        cursorY -= div.spaceBeforePt ?? 4;
+        const lineW = contentW * ((div.widthPct ?? 100) / 100);
+        const startX =
+          div.align === 'left'
+            ? doc.page.marginLeftPt
+            : div.align === 'right'
+              ? doc.page.marginLeftPt + (contentW - lineW)
+              : doc.page.marginLeftPt + (contentW - lineW) / 2;
+        const c = parseCssColor(div.color || '#CBD5E1');
+        const dashArray = div.lineStyle === 'dashed' ? [4, 3] : div.lineStyle === 'dotted' ? [1.2, 2.2] : undefined;
+        page.drawLine({
+          start: { x: startX, y: cursorY },
+          end: { x: startX + lineW, y: cursorY },
+          thickness: Math.max(0.5, div.thicknessPt || 1),
+          color: rgb(c.r, c.g, c.b),
+          dashArray,
+        });
+        cursorY -= (div.thicknessPt || 1) + (div.spaceAfterPt ?? 6);
         continue;
       }
       const p = item.p!;
