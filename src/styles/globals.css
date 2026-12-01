@@ -1921,36 +1921,39 @@ body {
 .ruler-handle-h {
   position: absolute;
   top: 1px;
-  width: 8px;
-  height: 14px;
-  transform: translateX(-4px);
+  width: 10px;
+  height: 15px;
+  transform: translateX(-5px);
   background: var(--brand-accent);
   border-radius: 2px;
   cursor: ew-resize;
+  touch-action: none;
   z-index: 3;
 }
 
 .ruler-handle-edge-h {
   position: absolute;
   top: -1px;
-  width: 7px;
+  width: 9px;
   height: 18px;
-  transform: translateX(-3px);
+  transform: translateX(-4px);
   background: #0f172a;
   border-radius: 2px;
   cursor: ew-resize;
+  touch-action: none;
   z-index: 4;
 }
 
 .ruler-handle-v {
   position: absolute;
   left: 1px;
-  width: 14px;
-  height: 8px;
-  transform: translateY(-4px);
+  width: 15px;
+  height: 10px;
+  transform: translateY(-5px);
   background: var(--brand-accent);
   border-radius: 2px;
   cursor: ns-resize;
+  touch-action: none;
   z-index: 3;
 }
 
@@ -1958,11 +1961,12 @@ body {
   position: absolute;
   left: -1px;
   width: 18px;
-  height: 7px;
-  transform: translateY(-3px);
+  height: 9px;
+  transform: translateY(-4px);
   background: #0f172a;
   border-radius: 2px;
   cursor: ns-resize;
+  touch-action: none;
   z-index: 4;
 }
 

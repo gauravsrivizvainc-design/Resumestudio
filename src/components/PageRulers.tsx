@@ -26,12 +26,13 @@ export const HorizontalRuler: React.FC<PageRulersProps> = ({ page, zoom }) => {
     e.preventDefault();
     e.stopPropagation();
     const startX = e.clientX;
+    const dragZoom = zoom;
     const initLeft = page.marginLeftPt;
     const initRight = page.marginRightPt;
     const initWidth = page.widthPt;
 
     const onMove = (ev: PointerEvent) => {
-      const deltaPt = pxToPt((ev.clientX - startX) / zoom);
+      const deltaPt = pxToPt((ev.clientX - startX) / dragZoom);
       if (target === 'marginLeft') {
         const next = Math.round(Math.max(12, Math.min(page.widthPt - initRight - 120, initLeft + deltaPt)));
         updatePageSettings({ marginLeftPt: next });
@@ -120,12 +121,13 @@ export const VerticalRuler: React.FC<PageRulersProps> = ({ page, zoom }) => {
     e.preventDefault();
     e.stopPropagation();
     const startY = e.clientY;
+    const dragZoom = zoom;
     const initTop = page.marginTopPt;
     const initBottom = page.marginBottomPt;
     const initHeight = page.heightPt;
 
     const onMove = (ev: PointerEvent) => {
-      const deltaPt = pxToPt((ev.clientY - startY) / zoom);
+      const deltaPt = pxToPt((ev.clientY - startY) / dragZoom);
       if (target === 'marginTop') {
         const next = Math.round(Math.max(12, Math.min(page.heightPt - initBottom - 160, initTop + deltaPt)));
         updatePageSettings({ marginTopPt: next });

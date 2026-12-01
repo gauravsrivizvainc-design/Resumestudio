@@ -323,15 +323,25 @@ export async function exportPdfBytes(doc: ResumeDocument): Promise<Uint8Array> {
           // Baseline lies ~80% down the line rect height
           const baselineY = pageH - seg.yBottomPt + fontSizePt * 0.18;
 
+          // Standard PDF fonts (Helvetica/Times) can be slightly wider than web fonts (Calibri/Inter).
+          // Fit fontSizePt if needed so text never overflows the measured DOM width or right margin.
+          const maxAllowedW = Math.max(12, pageW - doc.page.marginRightPt - seg.xPt);
+          const targetW = Math.min(seg.widthPt > 4 ? seg.widthPt * 1.01 : maxAllowedW, maxAllowedW);
+          const rawPdfW = font.widthOfTextAtSize(safeText, fontSizePt);
+          const drawSizePt =
+            rawPdfW > targetW && rawPdfW > 0
+              ? Math.max(6, fontSizePt * (targetW / rawPdfW))
+              : fontSizePt;
+
           pdfPage.drawText(safeText, {
             x: seg.xPt,
             y: baselineY,
-            size: fontSizePt,
+            size: drawSizePt,
             font,
             color: rgb(color.r, color.g, color.b),
           });
 
-          const drawnWidth = Math.max(seg.widthPt, font.widthOfTextAtSize(safeText, fontSizePt));
+          const drawnWidth = font.widthOfTextAtSize(safeText, drawSizePt);
           if (isUnderline) {
             pdfPage.drawLine({
               start: { x: seg.xPt, y: baselineY - 1.5 },
