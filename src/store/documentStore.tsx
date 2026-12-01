@@ -24,6 +24,7 @@ import { clearStoredDocument, loadDocumentFromStorage, saveDocumentToStorage } f
 
 export interface SelectionState {
   blockId: string | null;
+  selectedBlockIds: string[];
   sectionId: string | null;
   location: 'section' | 'heading' | 'table' | 'header' | 'footer' | null;
   startOffset: number;
@@ -222,6 +223,7 @@ export const DocumentProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [totalPages, setTotalPages] = useState<number>(1);
   const [selection, setSelectionState] = useState<SelectionState>({
     blockId: null,
+    selectedBlockIds: [],
     sectionId: null,
     location: null,
     startOffset: 0,
@@ -262,13 +264,24 @@ export const DocumentProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const setSelection = useCallback((sel: Partial<SelectionState>) => {
-    setSelectionState((prev) => ({ ...prev, ...sel, selectAll: sel.selectAll ?? false }));
+    setSelectionState((prev) => ({
+      ...prev,
+      ...sel,
+      selectedBlockIds:
+        sel.selectedBlockIds !== undefined
+          ? sel.selectedBlockIds
+          : sel.blockId
+            ? [sel.blockId]
+            : prev.selectedBlockIds,
+      selectAll: sel.selectAll ?? false,
+    }));
   }, []);
 
   const selectAllDocument = useCallback(() => {
     setSelectionState((prev) => ({
       ...prev,
       selectAll: !prev.selectAll,
+      selectedBlockIds: [],
     }));
   }, []);
 
@@ -277,6 +290,7 @@ export const DocumentProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setCurrentPage(1);
     setSelectionState({
       blockId: null,
+      selectedBlockIds: [],
       sectionId: null,
       location: null,
       startOffset: 0,
@@ -551,11 +565,13 @@ export const DocumentProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const applyRunStyleToSelection = useCallback(
     (stylePatch: Partial<RunStyle>, toggleKeys?: Array<'bold' | 'italic' | 'underline' | 'allCaps'>) => {
-      if (selection.selectAll) {
+      if (selection.selectAll || selection.selectedBlockIds.length > 1) {
+        const targetIds = selection.selectAll ? null : new Set(selection.selectedBlockIds);
         dispatch({
           type: 'MUTATE_DOC',
           updater: (d) => {
             const applyToPara = (p: ParagraphBlock) => {
+              if (targetIds && !targetIds.has(p.id)) return;
               const firstRun = p.runs.find((r) => r.kind === 'text');
               const toggleTargets: Partial<RunStyle> = {};
               if (toggleKeys && firstRun) {

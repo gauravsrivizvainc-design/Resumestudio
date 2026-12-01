@@ -26,6 +26,7 @@ function AppInner() {
     selection,
     undo,
     redo,
+    selectAllDocument,
     setHyperlinkOnSelection,
     removeHyperlinkOnSelection,
     updateHyperlinkByRunId,
@@ -50,8 +51,10 @@ function AppInner() {
   // Keyboard shortcuts
   const undoRef = useRef(undo);
   const redoRef = useRef(redo);
+  const selectAllRef = useRef(selectAllDocument);
   undoRef.current = undo;
   redoRef.current = redo;
+  selectAllRef.current = selectAllDocument;
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -62,7 +65,10 @@ function AppInner() {
       const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea') return;
 
-      if (e.key === 'z' && !e.shiftKey) {
+      if (e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        selectAllRef.current();
+      } else if (e.key === 'z' && !e.shiftKey) {
         e.preventDefault();
         undoRef.current();
       } else if ((e.key === 'y') || (e.key === 'z' && e.shiftKey)) {

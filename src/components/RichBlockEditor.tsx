@@ -404,7 +404,11 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
     // No-op: CSS handles active ring via selection.blockId
   }, [selection.blockId]);
 
-  const isSelected = !readOnly && selection.blockId === block.id;
+  const isSelected =
+    !readOnly &&
+    (Boolean(selection.selectAll) ||
+      selection.blockId === block.id ||
+      selection.selectedBlockIds.includes(block.id));
   const st = block.style;
 
   const blockCss: React.CSSProperties = {

@@ -452,8 +452,49 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ onEditLinkRequ
 
     const showActions = !readOnly && !isHeading && selection.blockId === block.id;
 
+    const handleBlockSelectModifier = (e: React.MouseEvent) => {
+      if (readOnly) return;
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const cur = selection.selectedBlockIds.length
+          ? selection.selectedBlockIds
+          : selection.blockId
+            ? [selection.blockId]
+            : [];
+        const exists = cur.includes(block.id);
+        const nextIds = exists ? cur.filter((id) => id !== block.id) : [...cur, block.id];
+        setSelection({
+          blockId: nextIds[nextIds.length - 1] || null,
+          sectionId,
+          selectedBlockIds: nextIds,
+          selectAll: false,
+        });
+      } else if (e.shiftKey && selection.blockId) {
+        e.preventDefault();
+        const allIds: string[] = [];
+        for (const s of doc.sections) {
+          if (!s.visible) continue;
+          if (s.headingBlock) allIds.push(s.headingBlock.id);
+          for (const b of s.blocks) {
+            if (b.kind === 'paragraph') allIds.push(b.id);
+          }
+        }
+        const a = allIds.indexOf(selection.blockId);
+        const b = allIds.indexOf(block.id);
+        if (a >= 0 && b >= 0) {
+          const [lo, hi] = a <= b ? [a, b] : [b, a];
+          setSelection({
+            blockId: block.id,
+            sectionId,
+            selectedBlockIds: allIds.slice(lo, hi + 1),
+            selectAll: false,
+          });
+        }
+      }
+    };
+
     return (
-      <div key={block.id} className="block-host">
+      <div key={block.id} className="block-host" onMouseDownCapture={handleBlockSelectModifier}>
         <RichBlockEditor
           block={block}
           sectionId={sectionId}
